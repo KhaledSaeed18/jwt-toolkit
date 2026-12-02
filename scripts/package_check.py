@@ -33,7 +33,7 @@ ENTRY_POINT = "jwt-toolkit = jwt_toolkit.cli:cli"
 
 # Never shipped in either artifact: agent instructions and private planning notes.
 PRIVATE_PARTS = {".claude", ".project-planning", ".venv", "__pycache__"}
-PRIVATE_NAMES = {"CLAUDE.md", ".env"}
+PRIVATE_NAMES = {"AGENTS.md", "CLAUDE.md", ".env"}
 # The sdist keeps tests/ for distro packagers; the wheel only carries the package.
 WHEEL_TOP_LEVEL = {"jwt_toolkit"}
 

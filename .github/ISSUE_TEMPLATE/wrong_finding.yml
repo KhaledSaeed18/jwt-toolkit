@@ -1,0 +1,100 @@
+name: Wrong finding
+description: A check got it wrong, for example a false positive or missed issue in audit, a wrong verify result, or a bad diff.
+title: "[finding] <command>: "
+labels: ["wrong-finding", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. A false positive teaches people to ignore real problems, and a missed one gives false confidence, so these reports matter most.
+
+        **Never paste a real token, secret, private key or JWKS private member here.** Issues are public. Decode the token (`jwt-toolkit decode <token> --json`), replace every claim value that is private with a placeholder of the same type, and drop the signature. If the problem is a security vulnerability in jwt-toolkit itself, report it privately instead: https://github.com/KhaledSaeed18/jwt-toolkit/security/advisories/new
+
+  - type: dropdown
+    id: command
+    attributes:
+      label: Command
+      # Pinned to COMMANDS in jwt_toolkit/cli/banner.py by tests/test_repo_community.py.
+      options:
+        - decode
+        - sign
+        - audit
+        - verify
+        - diff
+        - forge
+        - crack
+        - generate-secret
+        - download-wordlists
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - A finding that should not be there (false positive)
+        - A problem that was not reported (false negative)
+        - The wrong severity, grade or recommendation
+        - A token accepted that should fail verification
+        - A token rejected that should pass verification
+        - A wrong exit code or error code
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: command-line
+    attributes:
+      label: Command line
+      description: The exact command you ran, with any secret, key path or URL replaced by a placeholder.
+      placeholder: jwt-toolkit audit @token.jwt --strict --json
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: token
+    attributes:
+      label: Header and claims (redacted)
+      description: The decoded header and payload with private values replaced. Keep the claim names, the types and anything the check looks at (alg, kid, jku, exp, and so on).
+      render: json
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: JSON output
+      description: The same command with `--json`. Remove anything private.
+      render: json
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: What the right result is, and why
+      description: For example an RFC section, a CVE, or what another implementation does with the same token.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: jwt-toolkit version
+      description: Output of `jwt-toolkit --version`.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: This report contains no real token, secret, private key or production data.
+          required: true
+        - label: I reproduced this with the latest jwt-toolkit release.
+          required: true
+        - label: I searched existing issues.
+          required: true

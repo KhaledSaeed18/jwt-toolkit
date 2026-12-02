@@ -482,7 +482,7 @@ What `jwt-toolkit` guarantees about its own behavior:
 
 ## Contributing
 
-Contributions are welcome, from new audit rules to documentation fixes. See [CONTRIBUTING.md](https://github.com/KhaledSaeed18/jwt-toolkit/blob/main/CONTRIBUTING.md) for the project layout, development setup, branch and commit conventions, and the pull request checklist. Everyone taking part is expected to follow the [Code of Conduct](https://github.com/KhaledSaeed18/jwt-toolkit/blob/main/CODE_OF_CONDUCT.md).
+Contributions are welcome, from new audit rules to documentation fixes. See [CONTRIBUTING.md](https://github.com/KhaledSaeed18/jwt-toolkit/blob/main/CONTRIBUTING.md) for the project layout, development setup, branch and commit conventions, and the pull request checklist. Everyone taking part is expected to follow the [Code of Conduct](https://github.com/KhaledSaeed18/jwt-toolkit/blob/main/CODE_OF_CONDUCT.md). Coding agents start from [AGENTS.md](https://github.com/KhaledSaeed18/jwt-toolkit/blob/main/AGENTS.md). If a check reports a problem that is not there, or misses one, open a [wrong finding](https://github.com/KhaledSaeed18/jwt-toolkit/issues/new?template=wrong_finding.yml) issue with the token's claims redacted.
 
 ## Security policy
 

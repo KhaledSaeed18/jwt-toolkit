@@ -2,6 +2,8 @@
 
 Thank you for considering a contribution. This document explains the project layout, how to set up a development environment, and the conventions we follow for branches, commits, and pull requests. The aim is to keep the contributor experience predictable so that you can focus on the change itself.
 
+[AGENTS.md](AGENTS.md) is the short version for coding agents: commands, layout, product rules and the keep-in-sync checklist. A check that reports a problem that is not there, or misses one, gets a [Wrong finding](.github/ISSUE_TEMPLATE/wrong_finding.yml) issue; never paste a real token or secret into it.
+
 If anything here is unclear, open a documentation issue using the [Documentation issue template](.github/ISSUE_TEMPLATE/documentation.yml).
 
 ## Table of contents
@@ -98,7 +100,7 @@ jwt-toolkit/
 ├── wordlists/                # Bundled wordlist resources
 ├── assets/                   # README images and demo assets
 ├── .github/
-│   ├── ISSUE_TEMPLATE/       # Issue forms (bug, feature, docs, accessibility)
+│   ├── ISSUE_TEMPLATE/       # Issue forms (bug, wrong finding, feature, docs, accessibility)
 │   ├── workflows/            # CI, release (release-please + PyPI) and PR-title workflows
 │   ├── dependabot.yml        # Dependency update config
 │   └── PULL_REQUEST_TEMPLATE.md
@@ -107,6 +109,7 @@ jwt-toolkit/
 ├── uv.lock                   # Locked dependency tree (managed by uv)
 ├── CHANGELOG.md              # Written by release-please
 ├── ACCESSIBILITY.md          # Accessibility statement
+├── AGENTS.md                 # Instructions for coding agents (CLAUDE.md imports it)
 ├── CODE_OF_CONDUCT.md        # Contributor Covenant 2.1
 ├── SECURITY.md               # Supported versions and private vulnerability reporting
 └── README.md
