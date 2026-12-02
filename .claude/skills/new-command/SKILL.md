@@ -91,6 +91,8 @@ Use Click's `CliRunner` — see `tests/test_cmd_decode.py` for the shape. Requir
 - **Happy path** — typical valid input, asserts on exit code 0 and a stable substring of output.
 - **Error path** — at least one — invalid input (bad token, missing required option, mutually exclusive flags). Asserts exit code 1 (or 2 for usage errors) and a quoted error message.
 - **`--json` shape** (if applicable) — invoke with `--json`, parse stdout as JSON, assert `schema_version == "0.1"` (read the constant, don't hardcode) and assert on the field names you've committed to as public API.
+- **Schema** (if `--json`) — add `jwt_toolkit/schemas/<name>.schema.json` and a case in `tests/test_json_schemas.py`; the suite fails when a `--json` command has no schema or emits an undeclared field.
+- **README** — a `### <name>` section, rows in the Commands and exit-code tables, the Contents link, and the "JSON output" sentence if it has `--json`; `tests/test_repo_docs.py` fails on each one missing. Add it to the command dropdown in `.github/ISSUE_TEMPLATE/wrong_finding.yml` too.
 - **No network.** If the command touches JWKS, use the offline fixtures in `tests/conftest.py` / `tests/helpers.py`. Network in tests fails CI under `filterwarnings = error` and is forbidden per `CLAUDE.md`.
 
 Tests run in parallel (`-n auto`). No shared mutable state, no `os.chdir`, no env-var leaks — use `tmp_path` and `monkeypatch`.

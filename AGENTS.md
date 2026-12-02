@@ -23,6 +23,7 @@ Python 3.13 or later and [uv](https://docs.astral.sh/uv/). Every workflow goes t
 | `make actions`   | zizmor, offline security lint of the workflows                                         |
 | `make smoke`     | build the wheel and sdist, check their contents, install each in a fresh venv, run it  |
 | `make cliprobe`  | cliprobe terminal checks on the installed wheel (needs Node 22+)                       |
+| `make rules-doc` | regenerate `docs/rules.md` from the audit rule catalogue                               |
 | `make check`     | lint, typecheck, test, security, audit, actions and smoke: the CI gate                 |
 
 Run `make check` before pushing. One test: `uv run pytest tests/test_cmd_decode.py::test_name`.

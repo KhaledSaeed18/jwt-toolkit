@@ -176,6 +176,7 @@ make check
 | Check deps for known CVEs (pip-audit)| `make audit`       |
 | Security-lint workflows (zizmor)     | `make actions`     |
 | Smoke-test the built package         | `make smoke`       |
+| Regenerate docs/rules.md             | `make rules-doc`   |
 | cliprobe terminal checks (Node 22+)  | `make cliprobe`    |
 | Full local CI gate                   | `make check`       |
 | Run all pre-commit hooks             | `make pre-commit`  |
