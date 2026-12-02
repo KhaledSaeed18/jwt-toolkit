@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/KhaledSaeed18/jwt-toolkit/main/jwt_toolkit/schemas/decode.schema.json",
+  "title": "jwt-toolkit decode --json",
+  "description": "The decoded token, not verified. Fields are only added within a major version; allow fields you do not know.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "header",
+    "payload",
+    "signature"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1",
+      "description": "Changes only when a field is removed, renamed or retyped, which waits for a major release. Added fields never change it."
+    },
+    "header": {
+      "type": "object",
+      "description": "The token's JSON object, as decoded. Any members."
+    },
+    "payload": {
+      "type": "object",
+      "description": "The token's JSON object, as decoded. Any members."
+    },
+    "signature": {
+      "type": "string",
+      "description": "The base64url signature part, possibly empty."
+    }
+  }
+}

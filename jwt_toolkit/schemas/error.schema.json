@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/KhaledSaeed18/jwt-toolkit/main/jwt_toolkit/schemas/error.schema.json",
+  "title": "jwt-toolkit error document",
+  "description": "Printed on stdout instead of the result when a --json command cannot run (exit 2). Fields are only added within a major version; allow fields you do not know.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "error",
+    "message",
+    "detail"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1",
+      "description": "Changes only when a field is removed, renamed or retyped, which waits for a major release. Added fields never change it."
+    },
+    "error": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$",
+      "description": "Stable error code; see the README's Scripting and CI table."
+    },
+    "message": {
+      "type": "string"
+    },
+    "detail": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "cause": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$",
+      "description": "The specific failure behind a broad code."
+    },
+    "input": {
+      "enum": [
+        "before",
+        "after"
+      ],
+      "description": "diff only: which token failed."
+    }
+  }
+}

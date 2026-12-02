@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/KhaledSaeed18/jwt-toolkit/main/jwt_toolkit/schemas/verify.schema.json",
+  "title": "jwt-toolkit verify --json",
+  "description": "The signature and claim checks. Fields are only added within a major version; allow fields you do not know.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "valid",
+    "checks"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1",
+      "description": "Changes only when a field is removed, renamed or retyped, which waits for a major release. Added fields never change it."
+    },
+    "valid": {
+      "type": "boolean",
+      "description": "False when any check is FAIL."
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "result",
+          "check",
+          "detail"
+        ],
+        "properties": {
+          "result": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "WARN"
+            ]
+          },
+          "check": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

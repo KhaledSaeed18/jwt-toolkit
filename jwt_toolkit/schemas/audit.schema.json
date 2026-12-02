@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/KhaledSaeed18/jwt-toolkit/main/jwt_toolkit/schemas/audit.schema.json",
+  "title": "jwt-toolkit audit --json",
+  "description": "The audit report: grade, verdict and findings. Fields are only added within a major version; allow fields you do not know.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "grade",
+    "verdict",
+    "exit_code",
+    "strict",
+    "counts",
+    "header",
+    "payload",
+    "signature_present",
+    "findings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1",
+      "description": "Changes only when a field is removed, renamed or retyped, which waits for a major release. Added fields never change it."
+    },
+    "grade": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "F"
+      ]
+    },
+    "verdict": {
+      "enum": [
+        "SECURE",
+        "WEAK",
+        "INSECURE"
+      ]
+    },
+    "exit_code": {
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "strict": {
+      "type": "boolean"
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "CRITICAL",
+        "WARN",
+        "INFO",
+        "PASS"
+      ],
+      "properties": {
+        "CRITICAL": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "WARN": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "INFO": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "PASS": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "header": {
+      "type": "object",
+      "description": "The token's JSON object, as decoded. Any members."
+    },
+    "payload": {
+      "type": "object",
+      "description": "The token's JSON object, as decoded. Any members."
+    },
+    "signature_present": {
+      "type": "boolean"
+    },
+    "signature_valid": {
+      "type": "boolean",
+      "description": "Present only when a key was supplied."
+    },
+    "signature_detail": {
+      "type": "string",
+      "description": "Present only when a key was supplied."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "severity",
+          "field",
+          "message",
+          "recommendation",
+          "rule_id",
+          "rule_name",
+          "evidence"
+        ],
+        "properties": {
+          "severity": {
+            "enum": [
+              "CRITICAL",
+              "WARN",
+              "INFO",
+              "PASS"
+            ]
+          },
+          "field": {
+            "type": "string",
+            "description": "The header parameter or claim the finding is about."
+          },
+          "message": {
+            "type": "string"
+          },
+          "recommendation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rule_id": {
+            "type": "string",
+            "pattern": "^JWT[1-4][0-9]{2}$",
+            "description": "Stable; see docs/rules.md."
+          },
+          "rule_name": {
+            "type": "string"
+          },
+          "evidence": {
+            "enum": [
+              "observation",
+              "verified",
+              "policy"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

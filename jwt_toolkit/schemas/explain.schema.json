@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/KhaledSaeed18/jwt-toolkit/main/jwt_toolkit/schemas/explain.schema.json",
+  "title": "jwt-toolkit explain --json",
+  "description": "One audit rule, or every rule with --list. Fields are only added within a major version; allow fields you do not know.",
+  "type": "object",
+  "required": [
+    "schema_version"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1",
+      "description": "Changes only when a field is removed, renamed or retyped, which waits for a major release. Added fields never change it."
+    },
+    "rule": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "title",
+        "severities",
+        "evidence",
+        "summary",
+        "remediation",
+        "references"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^JWT[1-4][0-9]{2}$"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "severities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "CRITICAL",
+              "WARN",
+              "INFO",
+              "PASS"
+            ]
+          }
+        },
+        "evidence": {
+          "enum": [
+            "observation",
+            "verified",
+            "policy"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "remediation": {
+          "type": "string"
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "title",
+          "severities",
+          "evidence",
+          "summary",
+          "remediation",
+          "references"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^JWT[1-4][0-9]{2}$"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "severities": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "CRITICAL",
+                "WARN",
+                "INFO",
+                "PASS"
+              ]
+            }
+          },
+          "evidence": {
+            "enum": [
+              "observation",
+              "verified",
+              "policy"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "remediation": {
+            "type": "string"
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "rule"
+      ]
+    },
+    {
+      "required": [
+        "rules"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/KhaledSaeed18/jwt-toolkit/main/jwt_toolkit/schemas/diff.schema.json",
+  "title": "jwt-toolkit diff --json",
+  "description": "Field-by-field differences between two tokens, which are not verified. Fields are only added within a major version; allow fields you do not know.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "verified",
+    "identical",
+    "signature_changed",
+    "header_encoding_changed",
+    "payload_encoding_changed",
+    "changes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1",
+      "description": "Changes only when a field is removed, renamed or retyped, which waits for a major release. Added fields never change it."
+    },
+    "verified": {
+      "const": false
+    },
+    "identical": {
+      "type": "boolean"
+    },
+    "signature_changed": {
+      "type": "boolean"
+    },
+    "header_encoding_changed": {
+      "type": "boolean"
+    },
+    "payload_encoding_changed": {
+      "type": "boolean"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "section",
+          "path",
+          "change",
+          "notable"
+        ],
+        "properties": {
+          "section": {
+            "enum": [
+              "header",
+              "payload"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "description": "RFC 6901 JSON Pointer into the section."
+          },
+          "change": {
+            "enum": [
+              "added",
+              "removed",
+              "changed"
+            ]
+          },
+          "notable": {
+            "type": "boolean"
+          },
+          "before": {
+            "description": "Absent when the field was added."
+          },
+          "after": {
+            "description": "Absent when the field was removed."
+          }
+        }
+      }
+    }
+  }
+}

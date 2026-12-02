@@ -72,6 +72,8 @@ def check_wheel(wheel: Path, version: str) -> None:
         required = [
             f"jwt_toolkit/{WORDLIST}",
             "jwt_toolkit/py.typed",
+            "jwt_toolkit/schemas/audit.schema.json",
+            "jwt_toolkit/schemas/error.schema.json",
             "jwt_toolkit/cli/__init__.py",
             f"{dist_info}/entry_points.txt",
             f"{dist_info}/licenses/LICENSE",
