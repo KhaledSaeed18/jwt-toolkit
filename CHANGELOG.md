@@ -2,6 +2,21 @@
 
 All notable changes to jwt-toolkit. New entries are written by release-please from Conventional Commit messages; entries up to 1.2.1 were copied from the GitHub release notes.
 
+## [1.5.0](https://github.com/KhaledSaeed18/jwt-toolkit/compare/v1.4.0...v1.5.0) (2026-12-02)
+
+
+### Features
+
+* **audit:** add stable rule IDs, a rule catalogue and explain ([#78](https://github.com/KhaledSaeed18/jwt-toolkit/issues/78)) ([ed61111](https://github.com/KhaledSaeed18/jwt-toolkit/commit/ed61111fdce8f01d5557d3cc7a87054f8d12d182))
+* **cli:** publish JSON Schemas and a written stability contract ([#79](https://github.com/KhaledSaeed18/jwt-toolkit/issues/79)) ([51f1a51](https://github.com/KhaledSaeed18/jwt-toolkit/commit/51f1a51c89e35c60278eeecdfcaf46ba4edddc78))
+
+
+### Documentation
+
+* add AGENTS.md, wrong-finding issue form and PR contract checklist ([#77](https://github.com/KhaledSaeed18/jwt-toolkit/issues/77)) ([fde59f0](https://github.com/KhaledSaeed18/jwt-toolkit/commit/fde59f06b9e944d20358b6d7316fe90ca3535795))
+* sync accessibility, contributor docs and skills for 1.5.0 ([#80](https://github.com/KhaledSaeed18/jwt-toolkit/issues/80)) ([07474bc](https://github.com/KhaledSaeed18/jwt-toolkit/commit/07474bced59f721ba5dd3629c92b5a5165cd8b4d))
+* sync contributor and security docs with 1.4.0 ([#74](https://github.com/KhaledSaeed18/jwt-toolkit/issues/74)) ([dd061ea](https://github.com/KhaledSaeed18/jwt-toolkit/commit/dd061ea07cafc31bb6725c8613af707cfc1ee0a1))
+
 ## [1.4.0](https://github.com/KhaledSaeed18/jwt-toolkit/compare/v1.3.0...v1.4.0) (2026-11-23)
 
 
