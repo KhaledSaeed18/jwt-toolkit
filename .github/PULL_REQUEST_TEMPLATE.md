@@ -57,6 +57,25 @@ jwt-toolkit audit <token>
 - [ ] I did not introduce new runtime dependencies, or I justified each new one in the PR description.
 - [ ] This PR does not contain real secrets, private keys, or production tokens.
 
+## Contract
+
+<!-- These are public. In a minor release they only gain things. Check each that applies, or none. -->
+
+- [ ] No public surface changed.
+- [ ] CLI grammar: commands or flags only added, none renamed or removed, meanings unchanged.
+- [ ] `--json` output: fields only added. A rename, retype or removal bumps `JSON_SCHEMA_VERSION` and is called out above.
+- [ ] Error `code`s only added (a refinement is a new `cause`), and the README "Scripting and CI" table lists them.
+- [ ] Exit codes unchanged (`0` passed, `1` found a problem, `2` unusable input).
+
+## Kept in sync
+
+<!-- See "Keep everything in sync" in AGENTS.md. Check each that applies. -->
+
+- [ ] Help text, and `COMMANDS` / `EXAMPLES` in `jwt_toolkit/cli/banner.py`
+- [ ] README sections, examples and the "Scripting and CI" tables
+- [ ] The command list in `.github/ISSUE_TEMPLATE/wrong_finding.yml`
+- [ ] `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `SECURITY.md`, `ACCESSIBILITY.md` and `.claude/skills/`
+
 ## Additional notes
 
 <!-- Optional. Anything the reviewer should know: tradeoffs, follow-ups, screenshots. -->

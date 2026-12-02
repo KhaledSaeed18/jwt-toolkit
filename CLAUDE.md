@@ -17,21 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-```sh
-make install      # uv sync --group dev + pre-commit install
-make fmt          # ruff format + ruff check --fix
-make lint         # ruff format --check + ruff check (no fixes)
-make typecheck    # mypy (strict mode)
-make test         # pytest --cov -n auto  (coverage gate: 80%)
-make test-fast    # pytest -n auto, no coverage
-make security     # bandit (medium+)
-make audit        # pip-audit
-make actions      # zizmor (GitHub Actions security lint, offline)
-make smoke        # build, check artifacts, smoke-test the installed wheel and sdist
-make cliprobe     # cliprobe terminal checks on the installed wheel (needs Node 22+)
-make check        # lint + typecheck + test + security + audit + actions + smoke   ← full CI gate
-make pre-commit   # pre-commit on all files
-```
+The `make` targets are listed in @AGENTS.md (commands, layout, product rules, the keep-in-sync checklist and gotchas, shared with other coding agents).
 
 **Before declaring non-trivial work done, run `make check`.** It mirrors CI; if it passes locally, CI will pass. Don't skip stages, don't pass `--no-verify`, don't add `# type: ignore` or `# noqa` without surfacing it to the user.
 

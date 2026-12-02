@@ -72,6 +72,7 @@ exclude = [
     ".claude/",
     "assets/",
     ".cspell.json",
+    "AGENTS.md",
     "CLAUDE.md",
     "jwt_toolkit/core/CLAUDE.md",
     "**/__pycache__",
