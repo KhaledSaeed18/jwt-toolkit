@@ -49,7 +49,9 @@ Otherwise, group the touched files by area and run *only* the matching checks. R
 
 ### Audit rules (`core/auditor.py`)
 
-- New rule: does it cite a CVE, RFC section, or named attack pattern in the docstring or `details`? Per `CONTRIBUTING.md`, new rules need a security rationale.
+- New rule: does it cite a CVE, RFC section, or named attack pattern in its `core/rules.py` entry (`references`)? Per `CONTRIBUTING.md`, new rules need a security rationale.
+- Every new `Finding(...)` carries `rule="JWT..."` with a catalogue entry, a trigger in `tests/test_rules.py`, and a regenerated `docs/rules.md`. An existing rule ID renumbered, renamed or reused is a **breaking** finding, like an error code.
+- Is the rule's `evidence` honest? A token-only observation must not read as proof that a secret or verifier is weak.
 - Does the rule's `headline` reflect the **security outcome**, not the technical event? ("Algorithm is symmetric — sender and verifier must share the secret" beats "alg field is HS256".)
 - Does the rule emit false positives on benign tokens? Spot-check with a known-good fixture from `tests/conftest.py`.
 
@@ -84,7 +86,7 @@ Otherwise, group the touched files by area and run *only* the matching checks. R
 ### Command layer (`jwt_toolkit/commands/*`)
 
 - Any `print(` introduced? `git diff origin/main...HEAD -- jwt_toolkit/commands/ | grep -E '^\+.*\bprint\('` — must be `console.print(...)` or `click.echo(...)`. `print` bypasses `--quiet`, `--no-color`, the rich theme, and breaks scripted consumers.
-- New `--json` field? It's now public API. Confirm `JSON_SCHEMA_VERSION` is bumped if any existing field was renamed, removed, or retyped. Adding optional fields is non-breaking.
+- New `--json` field? It's now public API. It must be described in `jwt_toolkit/schemas/<command>.schema.json` (`tests/test_json_schemas.py` fails otherwise). Renaming, removing or retyping an existing field is breaking: it waits for 2.0 and bumps `JSON_SCHEMA_VERSION`, which stays `"0.1"` for all of 1.x. Adding optional fields is non-breaking.
 - Any secret accepted as a positional argument (i.e., `@click.argument("secret")` instead of `@click.option("--secret", ...)`)? Must be an option — positional secrets land in shell history and `ps`.
 - New `@click.command(help="...")` string: does it match the existing security-outcome voice ("Verify the signature and standard claims of a JWT.") rather than describing implementation ("Calls cryptography library...")? Voice drift here is visible to every CLI user forever.
 - Error path: does the command raise a `JwtToolkitError` (handled by `ToolkitCommand`) with a one-sentence user-facing headline, or does it let a raw traceback escape? Tracebacks in normal failure paths leak structural info and confuse users.

@@ -10,7 +10,7 @@ jwt-toolkit should be usable by everyone who works in a terminal, including peop
 
 ## Terminal output
 
-**Words carry the meaning.** `verify` labels every check `PASS`, `FAIL` or `WARN` and ends with `VALID` or `INVALID`. `audit` labels every finding with its severity (`CRITICAL`, `WARN`, `INFO`, `PASS`) and states the grade as a letter and a word (`SECURE`, `WEAK`, `INSECURE`). `crack` says whether it found the secret. The exit code says the same thing: `0` passed, `1` found a problem, `2` the input could not be used; the README lists them under [Exit codes](https://github.com/KhaledSaeed18/jwt-toolkit#scripting-and-ci).
+**Words carry the meaning.** `verify` labels every check `PASS`, `FAIL` or `WARN` and ends with `VALID` or `INVALID`. `audit` labels every finding with its severity (`CRITICAL`, `WARN`, `INFO`, `PASS`) and a rule ID such as `JWT103`, which `explain` describes in plain sentences, and states the grade as a letter and a word (`SECURE`, `WEAK`, `INSECURE`). `crack` says whether it found the secret. The exit code says the same thing: `0` passed, `1` found a problem, `2` the input could not be used; the README lists them under [Exit codes](https://github.com/KhaledSaeed18/jwt-toolkit#scripting-and-ci).
 
 **Color is optional and off when it can't help.** Colors and text styles are used only when output is an interactive terminal. They are off when output is piped or written to a file, when `NO_COLOR` is set, when `TERM=dumb`, or with `--no-color`; with `NO_COLOR` or `--no-color` the output contains no escape codes at all, not even bold or dim. The colors are the terminal's own standard ones, so your terminal theme decides how they look.
 
@@ -20,7 +20,7 @@ jwt-toolkit should be usable by everyone who works in a terminal, including peop
 
 ## Machine-readable output
 
-`decode`, `audit`, `verify`, `diff`, `forge` and `crack` accept `--json`, which gives the full result as a JSON document with a stable shape. `sign` prints only the token, and `generate-secret --raw` prints only the secret, so both read cleanly with any tool.
+`decode`, `audit`, `explain`, `verify`, `diff`, `forge` and `crack` accept `--json`, which gives the full result as a JSON document with a stable shape, described by a published JSON Schema. `sign` prints only the token, and `generate-secret --raw` prints only the secret, so both read cleanly with any tool.
 
 ## Documentation
 
@@ -41,4 +41,4 @@ If something in jwt-toolkit or its documentation is hard or impossible to use wi
 
 Barriers are triaged like bugs. A fix that changes output may change the wording and layout of human-readable output in a minor release; `--json` output only gains fields.
 
-This statement was last reviewed for jwt-toolkit 1.4.0.
+This statement was last reviewed for jwt-toolkit 1.5.0.
