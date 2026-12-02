@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/KhaledSaeed18/jwt-toolkit/main/jwt_toolkit/schemas/forge.schema.json",
+  "title": "jwt-toolkit forge --json",
+  "description": "Attack-shaped variants your verifier must reject. Fields are only added within a major version; allow fields you do not know.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "intent",
+    "expected_outcome",
+    "public_key_supplied",
+    "variants"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1",
+      "description": "Changes only when a field is removed, renamed or retyped, which waits for a major release. Added fields never change it."
+    },
+    "intent": {
+      "const": "defensive_test_cases"
+    },
+    "expected_outcome": {
+      "type": "string"
+    },
+    "public_key_supplied": {
+      "type": "boolean"
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "cve",
+          "header_only",
+          "token"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "cve": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "header_only": {
+            "type": "boolean"
+          },
+          "token": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

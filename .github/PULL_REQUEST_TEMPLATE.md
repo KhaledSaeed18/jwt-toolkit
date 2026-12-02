@@ -63,7 +63,7 @@ jwt-toolkit audit <token>
 
 - [ ] No public surface changed.
 - [ ] CLI grammar: commands or flags only added, none renamed or removed, meanings unchanged.
-- [ ] `--json` output: fields only added. A rename, retype or removal bumps `JSON_SCHEMA_VERSION` and is called out above.
+- [ ] `--json` output: fields only added, and described in `jwt_toolkit/schemas/`. A rename, retype or removal waits for a major release, bumps `JSON_SCHEMA_VERSION` and is called out above.
 - [ ] Error `code`s only added (a refinement is a new `cause`), and the README "Scripting and CI" table lists them.
 - [ ] Exit codes unchanged (`0` passed, `1` found a problem, `2` unusable input).
 
@@ -72,7 +72,7 @@ jwt-toolkit audit <token>
 <!-- See "Keep everything in sync" in AGENTS.md. Check each that applies. -->
 
 - [ ] Help text, and `COMMANDS` / `EXAMPLES` in `jwt_toolkit/cli/banner.py`
-- [ ] README sections, examples and the "Scripting and CI" tables
+- [ ] README sections, examples, the "Scripting and CI" tables and "Stability"
 - [ ] The command list in `.github/ISSUE_TEMPLATE/wrong_finding.yml`
 - [ ] `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `SECURITY.md`, `ACCESSIBILITY.md` and `.claude/skills/`
 

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/KhaledSaeed18/jwt-toolkit/main/jwt_toolkit/schemas/crack.schema.json",
+  "title": "jwt-toolkit crack --json",
+  "description": "The result of testing the HMAC secret against a wordlist. found true means the secret is weak. Fields are only added within a major version; allow fields you do not know.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "found",
+    "algorithm",
+    "wordlist",
+    "encoding",
+    "candidates_tried",
+    "elapsed_seconds"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1",
+      "description": "Changes only when a field is removed, renamed or retyped, which waits for a major release. Added fields never change it."
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "algorithm": {
+      "type": "string"
+    },
+    "wordlist": {
+      "type": "string"
+    },
+    "encoding": {
+      "type": "string"
+    },
+    "candidates_tried": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "elapsed_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "secret": {
+      "type": "string",
+      "description": "Present when found."
+    },
+    "secret_encoding": {
+      "type": "string",
+      "description": "Present when found."
+    },
+    "position": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Present when found: the 1-based wordlist line."
+    },
+    "saved_to": {
+      "type": "string",
+      "description": "Present when the secret was saved with --output."
+    },
+    "save_error": {
+      "type": "string",
+      "description": "Present when saving the secret failed."
+    }
+  }
+}

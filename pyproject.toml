@@ -18,7 +18,7 @@ keywords = [
     "audit",
 ]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "Intended Audience :: Information Technology",
@@ -94,6 +94,7 @@ dev = [
     "twine>=7.0.0",
     "hypothesis>=6.170.17",
     "pyjwt[crypto]>=2.15.1",
+    "jsonschema>=4.23",
 ]
 
 [tool.pytest.ini_options]

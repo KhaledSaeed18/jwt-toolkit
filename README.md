@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://pypi.org/project/jwt-toolkit/"><img alt="PyPI version" src="https://shieldcn.dev/badge/dynamic/json.svg?url=https%3A%2F%2Fpypi.org%2Fpypi%2Fjwt-toolkit%2Fjson&amp;query=%24.info.version&amp;label=PyPI&amp;prefix=v&amp;variant=secondary&amp;logo=pypi"></a>
+  <a href="https://pypistats.org/packages/jwt-toolkit"><img alt="Monthly downloads" src="https://shieldcn.dev/badge/dynamic/json.svg?url=https%3A%2F%2Fpypistats.org%2Fapi%2Fpackages%2Fjwt-toolkit%2Frecent&amp;query=%24.data.last_month&amp;label=downloads&amp;suffix=%2Fmonth&amp;variant=secondary&amp;logo=pypi"></a>
   <a href="https://pypi.org/project/jwt-toolkit/"><img alt="Python 3.13+" src="https://shieldcn.dev/badge/Python-3.13%2B.svg?variant=secondary&amp;logo=python"></a>
   <a href="https://github.com/KhaledSaeed18/jwt-toolkit/actions/workflows/ci.yml"><img alt="CI status" src="https://shieldcn.dev/github/ci/KhaledSaeed18/jwt-toolkit.svg?variant=secondary"></a>
   <a href="https://github.com/KhaledSaeed18/jwt-toolkit/blob/main/LICENSE"><img alt="License: MIT" src="https://shieldcn.dev/github/license/KhaledSaeed18/jwt-toolkit.svg?variant=secondary"></a>
@@ -18,8 +19,18 @@
 
 The JWS logic is implemented in the open on top of [`cryptography`](https://cryptography.io), with no dependency on `pyjwt` or `python-jose`, so you can read exactly how a signature is checked. The test suite checks it against the published RFC examples and against PyJWT in both directions.
 
+## Why jwt-toolkit
+
+- **One tool for the whole question.** Decode, audit, verify, compare, mint, attack-test and crack a token from the same command line, with the same input rules everywhere.
+- **Answers, not bytes.** Output says what a result means for security ("Signature did not verify: token is not trustworthy"), and every audit finding has a stable rule ID, a fix and its references.
+- **Strict like a server.** Tokens are read the way a careful verifier reads them: canonical base64url, strict JSON, no duplicate members, bounded size and depth. A token that passes here is not quietly reinterpreted.
+- **Built for CI.** Stable `--json` documents with published [JSON Schemas](#scripting-and-ci), stable error codes and rule IDs, and exit codes that mean the same thing for every check.
+- **Readable crypto.** JWS is implemented in the open on [`cryptography`](https://cryptography.io), checked against the RFC examples and PyJWT, with no runtime dependency on another JWT library.
+- **Defensive by design.** It never echoes your secrets or keys, and `forge` and `crack` exist so you can test systems you own before someone else does.
+
 ## Contents
 
+- [Why jwt-toolkit](#why-jwt-toolkit)
 - [Features](#features)
 - [Installation](#installation)
 - [A two-minute tour](#a-two-minute-tour)
@@ -28,7 +39,10 @@ The JWS logic is implemented in the open on top of [`cryptography`](https://cryp
 - [Passing tokens, keys, and secrets](#passing-tokens-keys-and-secrets)
 - [Supported algorithms](#supported-algorithms)
 - [Scripting and CI](#scripting-and-ci)
+- [Stability](#stability)
+- [How it works](#how-it-works)
 - [Security model](#security-model)
+- [FAQ](#faq)
 - [Use responsibly](#use-responsibly)
 - [Contributing](#contributing) · [Security policy](#security-policy) · [Accessibility](#accessibility) · [License](#license)
 
@@ -454,6 +468,10 @@ Error codes are stable: a code is never renamed or reused. When a command report
 | `signature_missing` | The token has an empty signature | `crack` |
 | `wordlist_missing`, `wordlist_unreadable`, `wordlist_empty` | The wordlist cannot be used | `crack` |
 | `unknown_rule` | No audit rule has that ID or name | `explain` |
+| `invalid_input`, `payload_unreadable`, `invalid_duration`, `claim_conflict` | Unusable options or `--payload-file`, an unreadable `--expires-in`, or `--expires-in` with a payload that already sets `iat` or `exp` | `sign`, `generate-secret`, `download-wordlists` |
+| `output_dir_unusable`, `download_failed`, `integrity_check_failed` | The wordlist cannot be saved, fetched, or matched to its pinned SHA-256 | `download-wordlists` |
+
+`sign`, `generate-secret`, and `download-wordlists` print errors as panels and have no `--json` yet; their codes are listed because they are just as permanent.
 
 | `cause` | Meaning |
 | --- | --- |
@@ -476,7 +494,32 @@ Error codes are stable: a code is never renamed or reused. When a command report
 
 URLs in error messages are reduced to scheme, host, port, and path, so credentials or tokens in a JWKS URL are never echoed.
 
-**Exit codes.** `0` means the check passed, `1` means it found a problem, and `2` means the input could not be used. The exceptions are [`crack`](#crack), which exits `1` when it finds the secret, and [`diff`](#diff), which only exits `1` with `--exit-code`.
+**JSON Schemas.** Each `--json` document has a JSON Schema (draft 2020-12) that describes every field: [`decode`](https://github.com/KhaledSaeed18/jwt-toolkit/blob/main/jwt_toolkit/schemas/decode.schema.json), [`audit`](https://github.com/KhaledSaeed18/jwt-toolkit/blob/main/jwt_toolkit/schemas/audit.schema.json), [`explain`](https://github.com/KhaledSaeed18/jwt-toolkit/blob/main/jwt_toolkit/schemas/explain.schema.json), [`verify`](https://github.com/KhaledSaeed18/jwt-toolkit/blob/main/jwt_toolkit/schemas/verify.schema.json), [`diff`](https://github.com/KhaledSaeed18/jwt-toolkit/blob/main/jwt_toolkit/schemas/diff.schema.json), [`forge`](https://github.com/KhaledSaeed18/jwt-toolkit/blob/main/jwt_toolkit/schemas/forge.schema.json), [`crack`](https://github.com/KhaledSaeed18/jwt-toolkit/blob/main/jwt_toolkit/schemas/crack.schema.json), and the [error document](https://github.com/KhaledSaeed18/jwt-toolkit/blob/main/jwt_toolkit/schemas/error.schema.json). They also ship inside the package, so the copy always matches the installed version:
+
+```python
+from importlib.resources import files
+
+schema = (files("jwt_toolkit") / "schemas" / "audit.schema.json").read_text()
+```
+
+The schemas accept fields they do not list, so a validator keeps passing when a later version adds one. The test suite validates every command's real output against them and fails on any field they do not describe.
+
+**Exit codes.** `0` means the check passed, `1` means it found a problem, and `2` means the input, key, or options could not be used (Click's usage errors are also `2`).
+
+| Command | `0` | `1` | `2` |
+| --- | --- | --- | --- |
+| `decode` | Decoded | | Unusable token |
+| `audit` | Grade A to C | Grade F, a failed signature check, or any WARN under `--strict` | Unusable token, key, or options |
+| `explain` | Rule found | | Unknown rule, or no rule and no `--list` |
+| `verify` | Valid | Invalid, including `alg: none` and algorithm-confusion tokens | Unusable token, key, or options |
+| `diff` | Compared | Tokens differ, only with `--exit-code` | Unusable token |
+| `sign` | Token printed | | Unusable payload, key, or options |
+| `forge` | Variants printed | | Unusable token or key |
+| `crack` | Wordlist exhausted, secret not found | **Secret found: the token is weak** | Unusable token or wordlist |
+| `generate-secret` | Secret printed | | Unusable `--bits` |
+| `download-wordlists` | Saved | Download cancelled | Download failed, checksum mismatch, or unusable output folder |
+
+`crack` is the one inverted case: finding the secret is the problem it looks for. Not finding it does not prove the secret is strong.
 
 **Example: gate a deployment on a token's configuration**
 
@@ -486,6 +529,26 @@ URLs in error messages are reduced to scheme, host, port, and path, so credentia
     pipx install jwt-toolkit
     jwt-toolkit --quiet audit "$SERVICE_TOKEN" --strict --require iss,aud,exp --json > audit.json
 ```
+
+## Stability
+
+`jwt-toolkit` follows semantic versioning. Within a major version (1.x today):
+
+- **Commands and options** keep their names and meaning. New ones may be added. Nothing is removed in a minor release, and a renamed option keeps its old spelling as an alias.
+- **Exit codes** keep their meaning, per the [table above](#scripting-and-ci).
+- **JSON.** Fields are only added, never removed, renamed, or given a new type. `schema_version` stays `"0.1"` for all of 1.x; it changes only together with a breaking field change, which waits for 2.0. The [JSON Schemas](#scripting-and-ci) describe every field. Validate against them and allow fields you do not know.
+- **Error codes and causes** are never renamed or reused. A more specific failure gets a new `cause` under the code it always had.
+- **Audit rule IDs** (`JWT101` and up) and their names never change meaning and are never reused. A rule's wording, severity, or references may be refined in a minor release, and the changelog says so.
+- **Not covered.** The wording and layout of human-readable output (tables, panels, colors, the banner) and of messages on stderr are for people and may change in any release. Scripts should read `--json`.
+- **Python imports.** The command line and its JSON output are the supported interface. The `jwt_toolkit` modules can be imported, and the package ships type hints, but module and function names are internal and may change in a minor release.
+
+## How it works
+
+1. **Input.** The token comes from an argument, `@file`, or stdin, limited to 256 KiB. It must be three canonical base64url parts; header and payload must be strict UTF-8 JSON objects with no duplicate members, at most 32 levels deep, and no `NaN` or overflowing numbers. Anything else is rejected with a stable error code before any check runs.
+2. **Keys decide the algorithm.** A key is loaded as an HMAC secret, a public key, or a private key, and the key decides which algorithm family it may be used with. The token's `alg` header must match it exactly, so an HS256 token can never be checked against an RSA public key, and `alg: none` is never accepted.
+3. **One verification pipeline.** `verify` and `audit` share a single path for the signature (constant-time comparison, through `hmac.compare_digest` or `cryptography`) and the claims (`exp`, `nbf`, `iat`, `iss`, `aud`, `crit`).
+4. **Audit rules.** `audit` runs every rule in the [catalogue](https://github.com/KhaledSaeed18/jwt-toolkit/blob/main/docs/rules.md) against the header and payload, adds key findings when you supply the key, and grades the result.
+5. **Output.** Results go to stdout as a table or a `--json` document; errors, progress, and hints go to stderr. Token text is printed literally, never as markup.
 
 ## Security model
 
@@ -498,6 +561,20 @@ What `jwt-toolkit` guarantees about its own behavior:
 - Secrets, passphrases, and private keys are never echoed in output or error messages.
 - Token contents are printed as literal text, so a crafted claim cannot inject terminal styling or crash the renderer.
 - The only network access is the JWKS fetch you request with `--jwks-url` and the explicit `download-wordlists` command, both over verified TLS when using HTTPS.
+
+## FAQ
+
+**Does `audit` need the key?** No. Without a key it reports what the token itself shows. With `--secret-file` or `--public-key` it also verifies the signature and checks the key, and those findings are marked `verified`.
+
+**`audit` says my HS256 token is WEAK. Is my secret weak?** Not necessarily. `JWT103` says the token depends entirely on the secret being strong; the token alone cannot show the secret. Run `audit --secret-file` or `crack` to test the secret itself.
+
+**`crack` exited 0. Is my secret safe?** It is not in that wordlist. That is evidence, not proof. Use a random secret of at least the hash size: `jwt-toolkit generate-secret`.
+
+**Is it safe to paste a production token?** The tool runs locally and makes no network request unless you pass `--jwks-url` or run `download-wordlists`. Still, a token is a credential until it expires; prefer a test token, and never paste one into an issue.
+
+**Can I use `forge` against someone else's API?** No. `forge`, `crack`, and `audit` are for systems you own or are authorized to test. See [Use responsibly](#use-responsibly).
+
+**Why not PyJWT?** Libraries such as PyJWT are the right choice for verifying tokens in an application. `jwt-toolkit` is a tool for inspecting and testing them, and it implements JWS in the open so you can read every check; its tests use PyJWT to confirm the two agree.
 
 ## Use responsibly
 

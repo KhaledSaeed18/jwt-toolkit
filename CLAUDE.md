@@ -37,11 +37,13 @@ Commands stay thin: they translate flags → core inputs, call into `core/`, the
 
 ## Public surfaces (treat as API; bump carefully)
 
-Three things are observable by downstream users and break things when you change them silently:
+Four things are observable by downstream users and break things when you change them silently:
 
 1. **The CLI grammar** — command names, flag names, flag semantics. Renames or removals are breaking changes; add an alias before removing, or wait for a major version.
-2. **`--json` output shape.** Every command that supports `--json` includes `schema_version` (currently `"0.1"`, defined in `jwt_toolkit/cli/errors.py` and re-exported from `cli/decoding.py`). **If you change a field name, type, or remove a field, bump `JSON_SCHEMA_VERSION`** and call it out in the PR. Adding new optional fields is non-breaking.
+2. **`--json` output shape.** Every `--json` document is described by a JSON Schema in `jwt_toolkit/schemas/` (shipped in the wheel); update it with every field you add. Every document includes `schema_version` (`"0.1"` for all of 1.x, see README "Stability"; defined in `jwt_toolkit/cli/errors.py` and re-exported from `cli/decoding.py`). **If you change a field name, type, or remove a field, bump `JSON_SCHEMA_VERSION`** and call it out in the PR. Adding new optional fields is non-breaking.
 3. **Stable error codes** — `core/errors.py` exceptions carry a machine-readable `code`. `--json` consumers key off these. Codes are forever; pick a new one rather than reusing or renaming an existing one. When a command keeps reporting a broad code it always used (`key_error`), wrap the core error with `reported_as(...)` so the specific code travels as the additive `cause` field. The README "Scripting and CI" table lists every code; keep it in sync.
+
+4. **Audit rule IDs** — `JWT101` and up, catalogued in `core/rules.py` and `docs/rules.md`. Like error codes, never renumber, rename or reuse one.
 
 Exit codes are documented in the README and are part of the CLI contract: `0` = the check passed, `1` = it found a problem (invalid signature, grade F, secret cracked), `2` = the input, key, or options could not be used (Click's usage errors are also `2`). Failures are raised, never rendered by hand: raise a `JwtToolkitError` (or a subclass) and the command's `ToolkitCommand` boundary in `jwt_toolkit/cli/errors.py` renders it once (a panel, or the JSON error document under `--json`) and exits with the error's `exit_code` (2 unless the class says otherwise). A result exit code (`1` for a finding) is `raise click.exceptions.Exit(code)`. Never `SystemExit` in `commands/`, never `sys.exit()` in `core/`.
 

@@ -72,6 +72,7 @@ jwt-toolkit/
 │   │   ├── generate_secret.py
 │   │   ├── sign.py
 │   │   └── verify.py
+│   ├── schemas/              # JSON Schemas of every --json document and the error document (shipped)
 │   └── core/                 # Pure logic, no Click and no Rich
 │       ├── algorithms.py     # The JWS algorithm registry and the public algorithm tables
 │       ├── auditor.py        # Static audit rules, key-material checks, and grading
@@ -99,6 +100,8 @@ jwt-toolkit/
 │   ├── test_cmd_*.py         # CLI-level tests (invoke commands via Click runner)
 │   ├── test_interop.py       # RFC examples and PyJWT cross-checks
 │   ├── test_properties.py    # Hypothesis property tests for hostile input
+│   ├── test_json_schemas.py  # Every --json document validated against its schema
+│   ├── test_repo_*.py        # README, issue forms and repo files kept in sync with the code
 │   ├── test_*.py             # Core-level unit tests
 │   └── vectors/              # RFC JWS examples, with their sources
 ├── wordlists/                # Bundled wordlist resources

@@ -33,6 +33,7 @@ Run `make check` before pushing. One test: `uv run pytest tests/test_cmd_decode.
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `jwt_toolkit/core/`      | Pure logic, no Click and no Rich: decoding (`decoder.py`, `encoding.py`), the algorithm registry, keys, signing, the one verification pipeline (`verifier.py`), audit checks (`auditor.py`) and their rule catalogue (`rules.py`), forge, crack, JWKS, typed errors |
 | `jwt_toolkit/cli/`       | Click plumbing: the root group and global flags, consoles, panels, token input, the `ToolkitCommand` error boundary and `JSON_SCHEMA_VERSION`, the banner with the `COMMANDS` and `EXAMPLES` lists      |
+| `jwt_toolkit/schemas/`   | JSON Schema (draft 2020-12) of every `--json` document and the error document, shipped in the wheel; `tests/test_json_schemas.py` validates real output against them and fails on an undeclared field |
 | `jwt_toolkit/commands/`  | One thin file per subcommand: flags in, `core/` call, rendering out                                                                                                                                  |
 | `tests/`                 | `test_cmd_*.py` (CLI through `CliRunner`), `test_<module>.py` (core), `test_interop.py` (RFC vectors and PyJWT), `test_properties.py` (Hypothesis on hostile input), `test_repo_*.py` (repo files)  |
 | `docs/rules.md`          | The audit rule reference, generated from `core/rules.py` by `make rules-doc`; a test fails when it is stale                                                                                          |
@@ -60,8 +61,9 @@ Run `make check` before pushing. One test: `uv run pytest tests/test_cmd_decode.
 Every change lands with all related material updated **in the same branch**. Before pushing, check each item that applies:
 
 - [ ] Help text in `jwt_toolkit/commands/*.py`, and `COMMANDS` and `EXAMPLES` in `jwt_toolkit/cli/banner.py` for a new or renamed command
-- [ ] `README.md`: the command sections, "Scripting and CI" (error codes and causes, exit codes, the JSON shape), the examples
+- [ ] `README.md`: the command sections, "Scripting and CI" (error codes and causes, the exit-code table, JSON Schemas), "Stability", "FAQ", the examples (`tests/test_repo_docs.py` fails on a command, error code or `--json` command the README misses)
 - [ ] `core/rules.py`, `docs/rules.md` (`make rules-doc`) and `tests/test_rules.py` for a new or changed audit finding; rule IDs are forever
+- [ ] `jwt_toolkit/schemas/<command>.schema.json` for every `--json` field added or changed (the schema tests fail on an undeclared one)
 - [ ] `JSON_SCHEMA_VERSION` in `jwt_toolkit/cli/errors.py` when a JSON field is renamed, retyped or removed (adding one does not need it)
 - [ ] Tests: happy path, error path and `--json` shape per command; property tests for parsers; `tests/test_interop.py` for signing and verification
 - [ ] `.github/ISSUE_TEMPLATE/wrong_finding.yml`: the command list (`tests/test_repo_community.py` fails on a missing or reordered command)
