@@ -136,6 +136,7 @@ COMMANDS: tuple[tuple[str, str], ...] = (
     ("decode", "Decode a JWT and pretty-print its header and payload."),
     ("sign", "Mint a new JWT signed with an HMAC secret or a private key."),
     ("audit", "Static security analysis of a JWT (no key required)."),
+    ("explain", "Explain an audit rule: what it means and how to fix it."),
     ("verify", "Verify the signature and standard claims of a JWT."),
     ("diff", "Compare two JWTs and show which fields changed."),
     ("forge", "Emit defensive attack-shaped variants of a JWT for self-audit."),
@@ -150,6 +151,7 @@ EXAMPLES: tuple[tuple[str, str], ...] = (
     ("mint with a private key", 'jwt-toolkit sign --payload \'{"sub":"1"}\' --private-key key.pem'),
     ("audit a token", "jwt-toolkit audit <token>"),
     ("strict JSON report", "jwt-toolkit audit <token> --strict --json"),
+    ("explain a finding", "jwt-toolkit explain JWT103"),
     (
         "verify signature and claims",
         "jwt-toolkit verify <token> --secret-file hs256.secret --issuer auth.example.com",

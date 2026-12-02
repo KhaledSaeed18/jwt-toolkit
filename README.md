@@ -24,7 +24,7 @@ The JWS logic is implemented in the open on top of [`cryptography`](https://cryp
 - [Installation](#installation)
 - [A two-minute tour](#a-two-minute-tour)
 - [Commands](#commands)
-  - [decode](#decode) · [audit](#audit) · [verify](#verify) · [diff](#diff) · [sign](#sign) · [forge](#forge) · [crack](#crack) · [generate-secret](#generate-secret) · [download-wordlists](#download-wordlists)
+  - [decode](#decode) · [audit](#audit) · [explain](#explain) · [verify](#verify) · [diff](#diff) · [sign](#sign) · [forge](#forge) · [crack](#crack) · [generate-secret](#generate-secret) · [download-wordlists](#download-wordlists)
 - [Passing tokens, keys, and secrets](#passing-tokens-keys-and-secrets)
 - [Supported algorithms](#supported-algorithms)
 - [Scripting and CI](#scripting-and-ci)
@@ -37,7 +37,7 @@ The JWS logic is implemented in the open on top of [`cryptography`](https://cryp
 | | |
 | --- | --- |
 | **Decode** | Pretty-print the header, payload, and signature, with `iat`/`nbf`/`exp` shown in UTC and relative to now. |
-| **Audit** | Static analysis with no key required. Flags `alg: none`, stripped signatures, weak HMAC use, embedded `jwk`, `jku`/`x5u` over HTTP, `kid` injection shapes, `crit` misuse, missing or excessive lifetimes, and PII in the payload, with CVE references and an A to F grade. Given the key, it also flags guessable secrets and RSA keys under 2048 bits. |
+| **Audit** | Static analysis with no key required. Flags `alg: none`, stripped signatures, weak HMAC use, embedded `jwk`, `jku`/`x5u` over HTTP, `kid` injection shapes, `crit` misuse, missing or excessive lifetimes, and PII in the payload, with stable rule IDs, CVE references and an A to F grade. Given the key, it also flags guessable secrets and RSA keys under 2048 bits. |
 | **Verify** | Signature plus `exp`, `nbf`, `iat`, `iss`, and `aud` checks against an HMAC secret, a PEM key, an X.509 certificate, or a JWKS endpoint. |
 | **Diff** | Compare two tokens field by field, with JSON Pointer paths and identity, permission, and lifetime fields highlighted. |
 | **Sign** | Mint test tokens with HMAC, RSA, RSA-PSS, ECDSA, or EdDSA keys, including encrypted private keys, payload files, and lifetimes such as `--expires-in 15m`. |
@@ -94,6 +94,7 @@ Run `jwt-toolkit` on its own for an overview, or `jwt-toolkit COMMAND --help` fo
 | --- | --- |
 | [`decode`](#decode) | What is inside this token? |
 | [`audit`](#audit) | Is this token configured safely? |
+| [`explain`](#explain) | What does this finding mean, and how do I fix it? |
 | [`verify`](#verify) | Is this token authentic and currently acceptable? |
 | [`diff`](#diff) | What changed between these two tokens? |
 | [`sign`](#sign) | Can I mint a token for testing? |
@@ -136,22 +137,24 @@ jwt-toolkit audit <token> --strict --require iss,aud --json
 │ CRITICAL : 0   WARN : 2   INFO : 3   PASS : 2                                │
 ╰──────────────────────────────────────────────────────────────────────────────╯
                                     Findings
-┏━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃ Severity   ┃ Field          ┃ Detail                ┃ Recommendation         ┃
-┡━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━┩
-│ WARN       │ alg            │ HS256 is symmetric:   │ Use a                  │
-│            │                │ the shared secret     │ cryptographically      │
-│            │                │ must be strong or it  │ strong secret          │
-│            │                │ can be brute-forced   │ (jwt-toolkit           │
-│            │                │                       │ generate-secret) or    │
-│            │                │                       │ migrate to an          │
-│            │                │                       │ asymmetric algorithm.  │
-├────────────┼────────────────┼───────────────────────┼────────────────────────┤
-│ WARN       │ exp            │ No exp claim: token   │ Always set exp;        │
-│            │                │ never expires         │ short-lived tokens     │
-│            │                │                       │ limit blast radius if  │
-│            │                │                       │ leaked.                │
-└────────────┴────────────────┴───────────────────────┴────────────────────────┘
+┏━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━┓
+┃ Severity   ┃ Rule   ┃ Field          ┃ Detail            ┃ Recommendation    ┃
+┡━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━┩
+│ WARN       │ JWT103 │ alg            │ HS256 is          │ Use a             │
+│            │        │                │ symmetric: the    │ cryptographically │
+│            │        │                │ shared secret     │ strong secret     │
+│            │        │                │ must be strong or │ (jwt-toolkit      │
+│            │        │                │ it can be         │ generate-secret)  │
+│            │        │                │ brute-forced      │ or migrate to an  │
+│            │        │                │                   │ asymmetric        │
+│            │        │                │                   │ algorithm.        │
+├────────────┼────────┼────────────────┼───────────────────┼───────────────────┤
+│ WARN       │ JWT201 │ exp            │ No exp claim:     │ Always set exp;   │
+│            │        │                │ token never       │ short-lived       │
+│            │        │                │ expires           │ tokens limit      │
+│            │        │                │                   │ blast radius if   │
+│            │        │                │                   │ leaked.           │
+└────────────┴────────┴────────────────┴───────────────────┴───────────────────┘
 ```
 
 | Option | Description |
@@ -161,7 +164,7 @@ jwt-toolkit audit <token> --strict --require iss,aud --json
 | `--secret`, `--secret-file` | Also verify an HMAC signature. When the secret verifies the token, it is also checked against the bundled common-secrets list and the RFC 7518 minimum length. |
 | `--public-key FILE` | Also verify an asymmetric signature with a PEM key or X.509 certificate, and check the RSA key size. |
 | `--jwks-url URL` | Also verify an asymmetric signature with the key the token's `kid` selects from a JWKS (`https://`, `http://`, or `file://`), and check that key's size. |
-| `--json` | Print the full report, including every finding and its recommendation. |
+| `--json` | Print the full report, including every finding with its `rule_id`, `rule_name`, `evidence` and recommendation. |
 
 **What it checks**
 
@@ -176,9 +179,28 @@ jwt-toolkit audit <token> --strict --require iss,aud --json
 | Key material | With `--secret`: a secret in the bundled common-secrets list (CRITICAL) or shorter than the hash output, which RFC 7518 3.2 requires (WARN). With `--public-key`: an RSA key under 2048 bits (CRITICAL, NIST SP 800-131A). Findings never include the secret. |
 | Payload contents | Sensitive field names such as `password` or `secret`; email addresses; Luhn-valid card numbers anywhere in nested data. |
 
+**Rule IDs**: every finding has a stable rule ID such as `JWT103` (and a name such as `alg-symmetric`). IDs never change meaning and are never reused. [docs/rules.md](https://github.com/KhaledSaeed18/jwt-toolkit/blob/main/docs/rules.md) lists them all, and [`explain`](#explain) prints one. Each rule also says what kind of evidence it is: an **observation** about how the token is built, a **verified** result against the key you supplied, or a **policy** you asked for with `--require`. An observation such as `JWT103` (HMAC algorithm) says the token depends on a strong secret, not that its secret is weak; pass the secret, or run [`crack`](#crack), to check that.
+
 **Grades**: any CRITICAL finding gives **F**, three or more WARN give **C**, one or two WARN give **B**, otherwise **A**.
 
 **Exit codes**: `0` grade A to C, `1` grade F, a failed signature check, or WARN findings under `--strict`, `2` invalid input.
+
+### explain
+
+Explains an audit rule: what it means for security, the evidence it rests on, how to fix it, and references (RFC sections, CVEs). Accepts an ID in any case or a name.
+
+```bash
+jwt-toolkit explain JWT103
+jwt-toolkit explain alg-none --json
+jwt-toolkit explain --list
+```
+
+| Option | Description |
+| --- | --- |
+| `--list` | List every rule with its ID, name, severity and title. |
+| `--json` | Print `{schema_version, rule}` (or `{schema_version, rules}` with `--list`); each rule has `id`, `name`, `title`, `severities`, `evidence`, `summary`, `remediation` and `references`. |
+
+**Exit codes**: `0` the rule was found, `2` no rule has that ID or name, or neither a rule nor `--list` was given.
 
 ### verify
 
@@ -405,7 +427,7 @@ jwt-toolkit --quiet --no-color audit "$TOKEN" --json
 
 **Output streams.** Results go to stdout; errors, progress, and hints go to stderr, so `jwt-toolkit sign ... > token.jwt` captures only the token. Under `--json`, error documents are printed to stdout like any other result.
 
-**JSON output.** `decode`, `audit`, `verify`, `diff`, `forge`, and `crack` accept `--json`. Every document carries `"schema_version": "0.1"`; a field will not be renamed or removed without a new schema version. Errors use the same envelope with a stable code:
+**JSON output.** `decode`, `audit`, `explain`, `verify`, `diff`, `forge`, and `crack` accept `--json`. Every document carries `"schema_version": "0.1"`; a field will not be renamed or removed without a new schema version. Errors use the same envelope with a stable code:
 
 ```json
 {
@@ -431,6 +453,7 @@ Error codes are stable: a code is never renamed or reused. When a command report
 | `unsupported_algorithm` | The token's `alg` cannot be used for this command | `crack` |
 | `signature_missing` | The token has an empty signature | `crack` |
 | `wordlist_missing`, `wordlist_unreadable`, `wordlist_empty` | The wordlist cannot be used | `crack` |
+| `unknown_rule` | No audit rule has that ID or name | `explain` |
 
 | `cause` | Meaning |
 | --- | --- |

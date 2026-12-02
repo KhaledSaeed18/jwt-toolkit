@@ -28,6 +28,13 @@ Tokens are hostile input; read them the way a strict server would (`decoder.py`,
 - A refined rejection keeps its existing `code` and adds a `cause` (for example `invalid_json` / `duplicate_member`), so `--json` consumers keep working.
 - Any scan of untrusted text must be linear: no regex that can backtrack on hostile input.
 
+## Audit rules
+
+- Every `Finding` the auditor emits names a rule in `rules.py` (`rule="JWT..."`). One rule per distinct outcome; a function may emit several.
+- Rule IDs and names are a public surface like error codes: never renumber, rename or reuse one. Append new rules with the next free number in their group; a retired rule stays in the catalogue history, unused.
+- `evidence` keeps observations (token alone), verified results (key material supplied) and policy (`--require`) apart. Never present an observation as proof that a secret or verifier is weak.
+- After changing the catalogue, run `make rules-doc`; `tests/test_rules.py` fails on a stale `docs/rules.md` or a rule without a trigger.
+
 ## Error model
 
 - Exceptions live in `errors.py` as frozen dataclasses, declared with `@frozen_error` (a plain `@dataclass(frozen=True)` breaks when Python sets `__traceback__` on a propagating exception). Every one subclasses `JwtToolkitError`, which is a `ValueError` for callers that caught `ValueError` before.

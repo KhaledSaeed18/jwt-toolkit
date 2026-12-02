@@ -55,7 +55,7 @@ Look at the touched paths to derive scope. Common scopes for this repo:
 
 - `cli` — anything under `jwt_toolkit/cli/`
 - `core` — anything under `jwt_toolkit/core/`
-- `audit`, `crack`, `decode`, `forge`, `sign`, `verify`, `generate-secret`, `download-wordlists` — single-command changes
+- `audit`, `crack`, `decode`, `explain`, `forge`, `sign`, `verify`, `generate-secret`, `download-wordlists` — single-command changes
 - `readme`, `docs`, `contributing` — documentation
 - `ci`, `release` — workflows
 - `deps` — `pyproject.toml`/`uv.lock` only

@@ -144,6 +144,12 @@ class ForgeVariantNeedsKeyError(JwtToolkitError):
     title: str = "Forge Error"
 
 
+@frozen_error
+class UnknownRuleError(JwtToolkitError):
+    code: str = "unknown_rule"
+    title: str = "Unknown Rule"
+
+
 def redact_url(url: str) -> str:
     # Drops userinfo, query and fragment, which may carry credentials or tokens,
     # so a URL can appear in an error message.

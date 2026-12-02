@@ -31,11 +31,12 @@ Run `make check` before pushing. One test: `uv run pytest tests/test_cmd_decode.
 
 | Path                     | Holds                                                                                                                                                                                                 |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `jwt_toolkit/core/`      | Pure logic, no Click and no Rich: decoding (`decoder.py`, `encoding.py`), the algorithm registry, keys, signing, the one verification pipeline (`verifier.py`), audit rules, forge, crack, JWKS, typed errors |
+| `jwt_toolkit/core/`      | Pure logic, no Click and no Rich: decoding (`decoder.py`, `encoding.py`), the algorithm registry, keys, signing, the one verification pipeline (`verifier.py`), audit checks (`auditor.py`) and their rule catalogue (`rules.py`), forge, crack, JWKS, typed errors |
 | `jwt_toolkit/cli/`       | Click plumbing: the root group and global flags, consoles, panels, token input, the `ToolkitCommand` error boundary and `JSON_SCHEMA_VERSION`, the banner with the `COMMANDS` and `EXAMPLES` lists      |
 | `jwt_toolkit/commands/`  | One thin file per subcommand: flags in, `core/` call, rendering out                                                                                                                                  |
 | `tests/`                 | `test_cmd_*.py` (CLI through `CliRunner`), `test_<module>.py` (core), `test_interop.py` (RFC vectors and PyJWT), `test_properties.py` (Hypothesis on hostile input), `test_repo_*.py` (repo files)  |
-| `scripts/`               | `package_check.py` and `smoke_installed.py` (the `make smoke` stage), the cliprobe runner; never shipped                                                                                              |
+| `docs/rules.md`          | The audit rule reference, generated from `core/rules.py` by `make rules-doc`; a test fails when it is stale                                                                                          |
+| `scripts/`               | `package_check.py` and `smoke_installed.py` (the `make smoke` stage), the cliprobe runner, `generate_rules_doc.py`; never shipped                                                                    |
 | `wordlists/`             | The bundled common-secrets list, copied into the wheel and downloadable per release                                                                                                                   |
 | `.github/`               | `workflows/ci.yml` (lint, types, security, tests on Linux and Windows with 3.13 to 3.15 plus macOS, package smoke), `workflows/publish.yml` (release-please, re-validation, PyPI), `pr-title.yml`, issue forms, PR template, Dependabot |
 | Community files          | `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `ACCESSIBILITY.md`                                                                                                                           |
@@ -50,7 +51,7 @@ Run `make check` before pushing. One test: `uv run pytest tests/test_cmd_decode.
 - **Constant-time comparisons** for secrets, MACs and signatures. `alg=none` is never accepted by the verifier, and the key, not the token header, decides the algorithm family.
 - **Bounded memory.** `crack` streams wordlists line by line; some are gigabytes.
 - **Deterministic output.** The same token and flags give the same output, apart from the current time where a claim is checked against it.
-- **A stable contract.** CLI grammar (commands, flags, their meaning), `--json` fields and `schema_version`, error `code`s and exit codes (`0` passed, `1` found a problem, `2` unusable input) are public. They only gain things in a minor release; see [`CLAUDE.md`](CLAUDE.md#public-surfaces-treat-as-api-bump-carefully).
+- **A stable contract.** CLI grammar (commands, flags, their meaning), `--json` fields and `schema_version`, error `code`s, audit rule IDs and exit codes (`0` passed, `1` found a problem, `2` unusable input) are public. They only gain things in a minor release; see [`CLAUDE.md`](CLAUDE.md#public-surfaces-treat-as-api-bump-carefully).
 - **No new runtime dependencies** without a reason in the PR. PyJWT is a dev-only dependency for the interop tests.
 - **Cross-platform.** macOS, Linux and Windows, Python 3.13 and later.
 
@@ -60,6 +61,7 @@ Every change lands with all related material updated **in the same branch**. Bef
 
 - [ ] Help text in `jwt_toolkit/commands/*.py`, and `COMMANDS` and `EXAMPLES` in `jwt_toolkit/cli/banner.py` for a new or renamed command
 - [ ] `README.md`: the command sections, "Scripting and CI" (error codes and causes, exit codes, the JSON shape), the examples
+- [ ] `core/rules.py`, `docs/rules.md` (`make rules-doc`) and `tests/test_rules.py` for a new or changed audit finding; rule IDs are forever
 - [ ] `JSON_SCHEMA_VERSION` in `jwt_toolkit/cli/errors.py` when a JSON field is renamed, retyped or removed (adding one does not need it)
 - [ ] Tests: happy path, error path and `--json` shape per command; property tests for parsers; `tests/test_interop.py` for signing and verification
 - [ ] `.github/ISSUE_TEMPLATE/wrong_finding.yml`: the command list (`tests/test_repo_community.py` fails on a missing or reordered command)
