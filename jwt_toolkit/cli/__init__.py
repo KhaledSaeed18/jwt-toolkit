@@ -9,6 +9,7 @@ from jwt_toolkit.commands.crack import crack
 from jwt_toolkit.commands.decode import decode
 from jwt_toolkit.commands.diff import diff
 from jwt_toolkit.commands.download_wordlists import download_wordlists
+from jwt_toolkit.commands.explain import explain
 from jwt_toolkit.commands.forge import forge
 from jwt_toolkit.commands.generate_secret import generate_secret
 from jwt_toolkit.commands.sign import sign
@@ -85,6 +86,7 @@ def cli(ctx: click.Context, no_banner: bool, quiet: bool, no_color: bool) -> Non
 cli.add_command(decode)
 cli.add_command(sign)
 cli.add_command(audit)
+cli.add_command(explain)
 cli.add_command(generate_secret)
 cli.add_command(verify)
 cli.add_command(diff)

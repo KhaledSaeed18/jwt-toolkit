@@ -263,6 +263,9 @@ def _emit_json(
                 "field": f.field,
                 "message": f.message,
                 "recommendation": f.recommendation,
+                "rule_id": f.rule,
+                "rule_name": f.rule_entry.name if f.rule_entry else None,
+                "evidence": f.evidence.value if f.evidence else None,
             }
             for f in report.findings
         ],
@@ -326,6 +329,7 @@ def _render_findings_table(report: Report) -> Table:
 
     table = Table(title="Findings", show_lines=True)
     table.add_column("Severity", style="bold", width=10)
+    table.add_column("Rule", width=6, no_wrap=True)
     table.add_column("Field", width=14)
     table.add_column("Detail")
     if show_recs:
@@ -335,6 +339,7 @@ def _render_findings_table(report: Report) -> Table:
         colour = _SEVERITY_COLORS[f.severity]
         row = [
             f"[{colour}]{f.severity.value}[/{colour}]",
+            f.rule or "",
             escape(f.field),
             escape(f.message),
         ]
@@ -355,6 +360,10 @@ def _render_footer(report: Report) -> Panel | None:
         )
     if fields & {"alg", "secret", "exp", "kid", "jwk", "jku", "x5u"}:
         hints.append("[dim]Generate a strong secret      : [/dim]jwt-toolkit generate-secret")
+
+    flagged = [f.rule for f in report.findings if f.rule and f.severity is not Severity.PASS]
+    if flagged:
+        hints.append(f"[dim]Explain a finding             : [/dim]jwt-toolkit explain {flagged[0]}")
 
     if not hints:
         return None

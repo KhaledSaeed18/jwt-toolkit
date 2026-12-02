@@ -19,6 +19,7 @@ body:
         - decode
         - sign
         - audit
+        - explain
         - verify
         - diff
         - forge

@@ -13,6 +13,23 @@ from jwt_toolkit.core.algorithms import ASYMMETRIC_ALGORITHMS as _SIGNING_ASYMME
 from jwt_toolkit.core.algorithms import SUPPORTED_ALGORITHMS, canonical_algorithm
 from jwt_toolkit.core.claims import IAT_FUTURE_LEEWAY_SECONDS, is_numeric_date
 from jwt_toolkit.core.encoding import JsonObject
+from jwt_toolkit.core.rules import Evidence, Rule, Severity, rule
+
+__all__ = [
+    "ASYMMETRIC_ALGORITHMS",
+    "SENSITIVE_FIELDS",
+    "SYMMETRIC_ALGORITHMS",
+    "Evidence",
+    "Finding",
+    "Grade",
+    "Report",
+    "Rule",
+    "Severity",
+    "audit",
+    "audit_hmac_secret",
+    "audit_public_key",
+    "run_audit",
+]
 
 # Symmetric algorithms — vulnerable to offline brute-force if the secret is weak.
 SYMMETRIC_ALGORITHMS = set(SUPPORTED_ALGORITHMS)
@@ -77,14 +94,6 @@ SENSITIVE_FIELDS = {
 }
 
 
-# Severity levels — ordered so higher-severity findings sort first.
-class Severity(Enum):
-    CRITICAL = "CRITICAL"
-    WARN = "WARN"
-    INFO = "INFO"
-    PASS = "PASS"
-
-
 # Letter grade derived from the set of findings.
 class Grade(Enum):
     A = "A"
@@ -109,6 +118,17 @@ class Finding:
     message: str
     # Short, actionable next step. Optional so legacy callers stay valid.
     recommendation: str | None = None
+    # The catalogue ID (core/rules.py); every finding the auditor emits carries one.
+    rule: str | None = None
+
+    @property
+    def rule_entry(self) -> Rule | None:
+        return rule(self.rule) if self.rule else None
+
+    @property
+    def evidence(self) -> Evidence | None:
+        entry = self.rule_entry
+        return entry.evidence if entry else None
 
 
 @dataclass(frozen=True)
@@ -195,9 +215,9 @@ def _count_by_severity(findings: Iterable[Finding]) -> dict[Severity, int]:
     return counts
 
 
-def _finding_sort_key(f: Finding) -> tuple[int, str]:
-    # Group by severity, then alphabetise by field for deterministic output.
-    return (_SEVERITY_ORDER[f.severity], f.field)
+def _finding_sort_key(f: Finding) -> tuple[int, str, str]:
+    # Group by severity, then alphabetise by field, then rule, for deterministic output.
+    return (_SEVERITY_ORDER[f.severity], f.field, f.rule or "")
 
 
 def _audit_algorithm(header: JsonObject) -> list[Finding]:
@@ -209,6 +229,7 @@ def _audit_algorithm(header: JsonObject) -> list[Finding]:
                 "alg",
                 f"alg:none means the token carries no signature ({_CVE_ALG_NONE})",
                 "Reject tokens whose header advertises alg:none at the verifier.",
+                rule="JWT101",
             )
         ]
     alg = canonical_algorithm(raw) if isinstance(raw, str) else None
@@ -221,6 +242,7 @@ def _audit_algorithm(header: JsonObject) -> list[Finding]:
                 f"alg {raw!r} is not the registered spelling {alg!r}: strict verifiers "
                 "reject it, and one that accepts it is normalizing untrusted input",
                 "Emit the exact registered name; alg is case-sensitive (RFC 7515 4.1.1).",
+                rule="JWT102",
             )
         )
     if alg in SYMMETRIC_ALGORITHMS:
@@ -231,6 +253,7 @@ def _audit_algorithm(header: JsonObject) -> list[Finding]:
                 f"{alg} is symmetric: the shared secret must be strong or it can be brute-forced",
                 "Use a cryptographically strong secret (jwt-toolkit generate-secret) "
                 "or migrate to an asymmetric algorithm.",
+                rule="JWT103",
             )
         )
     elif alg == "EdDSA":
@@ -241,10 +264,11 @@ def _audit_algorithm(header: JsonObject) -> list[Finding]:
                 "EdDSA uses asymmetric keys, but the polymorphic EdDSA name is "
                 "deprecated (RFC 9864)",
                 "Prefer the fully-specified Ed25519 or Ed448 for new deployments.",
+                rule="JWT104",
             )
         )
     elif alg in ASYMMETRIC_ALGORITHMS:
-        findings.append(Finding(Severity.PASS, "alg", f"{alg} uses asymmetric keys"))
+        findings.append(Finding(Severity.PASS, "alg", f"{alg} uses asymmetric keys", rule="JWT105"))
     else:
         findings.append(
             Finding(
@@ -252,6 +276,7 @@ def _audit_algorithm(header: JsonObject) -> list[Finding]:
                 "alg",
                 f"Unknown algorithm: {raw or '(missing)'}",
                 "Pin the verifier to an explicit allow-list of algorithms.",
+                rule="JWT106",
             )
         )
     return findings
@@ -264,17 +289,19 @@ def _audit_typ(header: JsonObject) -> list[Finding]:
                 Severity.INFO,
                 "typ",
                 "No typ header: consumers cannot distinguish JWTs from other JOSE objects",
+                rule="JWT110",
             )
         ]
     typ = str(header["typ"]).upper()
     if typ in _VALID_TYP_VALUES:
-        return [Finding(Severity.PASS, "typ", f"typ={header['typ']}")]
+        return [Finding(Severity.PASS, "typ", f"typ={header['typ']}", rule="JWT111")]
     return [
         Finding(
             Severity.WARN,
             "typ",
             f"Unexpected typ value: {typ!r}",
             "Set typ to 'JWT' or 'at+jwt' so verifiers can reject unrelated tokens.",
+            rule="JWT112",
         )
     ]
 
@@ -289,6 +316,7 @@ def _audit_kid_injection(header: JsonObject) -> list[Finding]:
                 Severity.WARN,
                 "kid",
                 f"kid is not a string ({type(kid).__name__}): verifiers may mishandle it",
+                rule="JWT120",
             )
         ]
     hit = next((c for c in _KID_DANGEROUS_CHARS if c in kid), None)
@@ -300,9 +328,10 @@ def _audit_kid_injection(header: JsonObject) -> list[Finding]:
                 f"kid contains dangerous sequence {hit!r}: possible injection attempt",
                 "Look up keys by exact match against an allow-list; never concatenate kid "
                 "into a path, SQL query, or shell command.",
+                rule="JWT121",
             )
         ]
-    return [Finding(Severity.PASS, "kid", "kid looks well-formed")]
+    return [Finding(Severity.PASS, "kid", "kid looks well-formed", rule="JWT122")]
 
 
 def _audit_header_key_smuggling(header: JsonObject) -> list[Finding]:
@@ -318,6 +347,7 @@ def _audit_header_key_smuggling(header: JsonObject) -> list[Finding]:
                     "jwk",
                     f"Header embeds a JWK: an attacker can ship their own key with the token ({_CVE_JWK_INJECTION})",
                     "Ignore the embedded jwk header; resolve keys from a server-side trust store.",
+                    rule="JWT130",
                 )
             )
             continue
@@ -333,6 +363,7 @@ def _audit_header_key_smuggling(header: JsonObject) -> list[Finding]:
                     name,
                     f"{name} uses plain HTTP: key material can be MITM'd",
                     f"Require HTTPS for {name}, and pin to an allow-list of hosts.",
+                    rule="JWT131",
                 )
             )
         else:
@@ -342,6 +373,7 @@ def _audit_header_key_smuggling(header: JsonObject) -> list[Finding]:
                     name,
                     f"{name} header references external key material",
                     f"Pin {name} to an allow-list of trusted hosts; never blindly fetch.",
+                    rule="JWT132",
                 )
             )
     return findings
@@ -355,6 +387,7 @@ def _audit_x5c(value: object) -> Finding:
             "x5c",
             "x5c header is malformed: RFC 7515 requires a non-empty list of certificates",
             "Reject the token; a malformed x5c cannot be validated.",
+            rule="JWT133",
         )
     return Finding(
         Severity.WARN,
@@ -362,6 +395,7 @@ def _audit_x5c(value: object) -> Finding:
         "Header embeds a certificate chain (x5c): a verifier that trusts it without "
         "validating the chain to a pinned root accepts any key the sender chooses",
         "Validate x5c against a pinned trust anchor, or ignore it and resolve keys server-side.",
+        rule="JWT134",
     )
 
 
@@ -385,6 +419,7 @@ def _audit_alg_key_confusion(header: JsonObject) -> list[Finding]:
             f"classic key-confusion shape ({_CVE_HS_RS_CONFUSION})",
             "Pin the verifier to one algorithm family per key; never resolve HMAC "
             "secrets from header-supplied key material.",
+            rule="JWT107",
         )
     ]
 
@@ -400,6 +435,7 @@ def _audit_crit(header: JsonObject) -> list[Finding]:
                 "crit",
                 "crit header is malformed: RFC 7515 requires a non-empty list of strings",
                 "Reject the token; a malformed crit is unparseable and unsafe to ignore.",
+                rule="JWT140",
             )
         ]
     if not crit:
@@ -409,6 +445,7 @@ def _audit_crit(header: JsonObject) -> list[Finding]:
                 "crit",
                 "crit header is an empty list: RFC 7515 requires at least one entry",
                 "Reject tokens with an empty crit list.",
+                rule="JWT141",
             )
         ]
     dangling = [name for name in crit if name not in header]
@@ -419,6 +456,7 @@ def _audit_crit(header: JsonObject) -> list[Finding]:
                 "crit",
                 f"crit lists parameter(s) not present in the header: {dangling}",
                 "Reject the token: every name in crit must be a recognised, present header parameter.",
+                rule="JWT142",
             )
         ]
     return [
@@ -427,6 +465,7 @@ def _audit_crit(header: JsonObject) -> list[Finding]:
             "crit",
             f"crit header is present ({crit}): many verifiers silently ignore it",
             "Confirm the verifier rejects tokens whose crit extensions it does not implement.",
+            rule="JWT143",
         )
     ]
 
@@ -443,6 +482,7 @@ def _audit_b64(header: JsonObject) -> list[Finding]:
                 "b64:false (RFC 7797): payload is not base64url-encoded; "
                 "many verifiers mishandle this form",
                 "Reject tokens with b64:false unless the verifier explicitly implements RFC 7797.",
+                rule="JWT150",
             )
         ]
     if b64 is True:
@@ -451,6 +491,7 @@ def _audit_b64(header: JsonObject) -> list[Finding]:
                 Severity.INFO,
                 "b64",
                 "b64:true is the default: the header is redundant but harmless",
+                rule="JWT151",
             )
         ]
     return [
@@ -458,6 +499,7 @@ def _audit_b64(header: JsonObject) -> list[Finding]:
             Severity.WARN,
             "b64",
             f"b64 header has non-boolean value ({type(b64).__name__}): RFC 7797 requires a boolean",
+            rule="JWT152",
         )
     ]
 
@@ -472,14 +514,19 @@ def _audit_expiry(payload: JsonObject) -> list[Finding]:
                 "exp",
                 "No exp claim: token never expires",
                 "Always set exp; short-lived tokens limit blast radius if leaked.",
+                rule="JWT201",
             )
         ]
     if not is_numeric_date(exp):
-        return [Finding(Severity.WARN, "exp", f"exp is not numeric ({type(exp).__name__})")]
+        return [
+            Finding(
+                Severity.WARN, "exp", f"exp is not numeric ({type(exp).__name__})", rule="JWT202"
+            )
+        ]
 
     now = time.time()
     if exp <= now:
-        return [Finding(Severity.CRITICAL, "exp", "Token is expired")]
+        return [Finding(Severity.CRITICAL, "exp", "Token is expired", rule="JWT203")]
 
     # Lifetime measured from iat when available, otherwise from now.
     lifetime = exp - (iat if is_numeric_date(iat) else now)
@@ -498,9 +545,10 @@ def _audit_expiry(payload: JsonObject) -> list[Finding]:
                     "exp",
                     f"Token lifetime is {suffix}",
                     "Shorten the TTL; pair access tokens with a refresh-token rotation flow.",
+                    rule="JWT204",
                 )
             ]
-    return [Finding(Severity.PASS, "exp", "Token expiry looks reasonable")]
+    return [Finding(Severity.PASS, "exp", "Token expiry looks reasonable", rule="JWT205")]
 
 
 def _audit_nbf(payload: JsonObject) -> list[Finding]:
@@ -508,10 +556,21 @@ def _audit_nbf(payload: JsonObject) -> list[Finding]:
     if nbf is None:
         return []
     if not is_numeric_date(nbf):
-        return [Finding(Severity.WARN, "nbf", f"nbf is not numeric ({type(nbf).__name__})")]
+        return [
+            Finding(
+                Severity.WARN, "nbf", f"nbf is not numeric ({type(nbf).__name__})", rule="JWT210"
+            )
+        ]
     if time.time() < nbf:
-        return [Finding(Severity.CRITICAL, "nbf", "Token is not yet valid (nbf is in the future)")]
-    return [Finding(Severity.PASS, "nbf", "Token is past its not-before time")]
+        return [
+            Finding(
+                Severity.CRITICAL,
+                "nbf",
+                "Token is not yet valid (nbf is in the future)",
+                rule="JWT211",
+            )
+        ]
+    return [Finding(Severity.PASS, "nbf", "Token is past its not-before time", rule="JWT212")]
 
 
 def _audit_iat(payload: JsonObject) -> list[Finding]:
@@ -519,7 +578,11 @@ def _audit_iat(payload: JsonObject) -> list[Finding]:
     if iat is None:
         return []
     if not is_numeric_date(iat):
-        return [Finding(Severity.WARN, "iat", f"iat is not numeric ({type(iat).__name__})")]
+        return [
+            Finding(
+                Severity.WARN, "iat", f"iat is not numeric ({type(iat).__name__})", rule="JWT220"
+            )
+        ]
     exp = payload.get("exp")
     if is_numeric_date(exp) and exp < iat:
         return [
@@ -527,6 +590,7 @@ def _audit_iat(payload: JsonObject) -> list[Finding]:
                 Severity.CRITICAL,
                 "iat",
                 "exp is earlier than iat: token is malformed and may be rejected unpredictably",
+                rule="JWT221",
             )
         ]
     if iat > time.time() + IAT_FUTURE_LEEWAY_SECONDS:
@@ -535,9 +599,10 @@ def _audit_iat(payload: JsonObject) -> list[Finding]:
                 Severity.WARN,
                 "iat",
                 "iat is in the future: clock skew or a forged token",
+                rule="JWT222",
             )
         ]
-    return [Finding(Severity.PASS, "iat", "iat looks sane")]
+    return [Finding(Severity.PASS, "iat", "iat looks sane", rule="JWT223")]
 
 
 def _audit_jti(payload: JsonObject, *, required: bool = False) -> list[Finding]:
@@ -548,6 +613,7 @@ def _audit_jti(payload: JsonObject, *, required: bool = False) -> list[Finding]:
                 "jti",
                 "No jti claim: replay-defense via a token blocklist is harder",
                 "Issue a unique jti per token so revocation and replay-detection are possible.",
+                rule="JWT301",
             )
         ]
     return []
@@ -565,11 +631,13 @@ def _audit_claims(
     for claim in _DEFAULT_CLAIMS:
         if claim not in payload:
             severity = Severity.WARN if claim in required_claims else Severity.INFO
-            findings.append(Finding(severity, claim, f"Missing {claim} claim"))
+            findings.append(Finding(severity, claim, f"Missing {claim} claim", rule="JWT302"))
     # exp and jti have dedicated rules; any other required claim is checked here.
     for claim in sorted(required_claims - _DEFAULT_CLAIMS - {"exp", "jti"}):
         if claim not in payload:
-            findings.append(Finding(Severity.WARN, claim, f"Missing required {claim} claim"))
+            findings.append(
+                Finding(Severity.WARN, claim, f"Missing required {claim} claim", rule="JWT303")
+            )
     return findings
 
 
@@ -584,6 +652,7 @@ def _audit_claim_types(payload: JsonObject) -> list[Finding]:
                     claim,
                     f"{claim} is a {_json_type(payload[claim])}, but RFC 7519 requires a string",
                     "Emit the claim as a string; verifiers may compare it unpredictably.",
+                    rule="JWT304",
                 )
             )
     aud = payload.get("aud")
@@ -596,6 +665,7 @@ def _audit_claim_types(payload: JsonObject) -> list[Finding]:
                 "aud",
                 f"aud is a {_json_type(aud)}, but RFC 7519 requires a string or a list of strings",
                 "Emit aud as a string or a list of strings so audience checks match it.",
+                rule="JWT304",
             )
         )
     return findings
@@ -620,6 +690,7 @@ def _audit_sensitive_fields(payload: JsonObject) -> list[Finding]:
             key,
             f"Payload contains sensitive field {key!r}: JWTs are encoded, not encrypted",
             "Move secrets out of the payload; pass them via a confidential side-channel.",
+            rule="JWT310",
         )
         for key in payload
         if key.lower() in SENSITIVE_FIELDS
@@ -658,6 +729,7 @@ def _audit_sensitive_values(payload: JsonObject) -> list[Finding]:
                 f"Email-like value{'' if len(email_paths) == 1 else 's'} at {label}: "
                 + ", ".join(email_paths),
                 "Avoid embedding PII in JWT payloads; use an opaque subject identifier.",
+                rule="JWT311",
             )
         )
     if card_paths:
@@ -669,6 +741,7 @@ def _audit_sensitive_values(payload: JsonObject) -> list[Finding]:
                 f"Credit-card-like value{'' if len(card_paths) == 1 else 's'} "
                 f"(Luhn-valid) at {label}: " + ", ".join(card_paths),
                 "Never place card data in a JWT: it is base64, not encryption.",
+                rule="JWT312",
             )
         )
     return findings
@@ -714,6 +787,7 @@ def _audit_signature(header: JsonObject, signature: str | None) -> list[Finding]
             "signature",
             f"alg is {alg!r} but the token carries no signature (stripped-signature attack shape)",
             "The verifier must reject any token whose signature is missing.",
+            rule="JWT401",
         )
     ]
 
@@ -731,6 +805,7 @@ def audit_hmac_secret(secret: bytes, alg: str, *, in_common_wordlist: bool) -> l
                 "The HMAC secret is in the bundled common-secrets wordlist, so anyone "
                 "can forge tokens",
                 "Rotate it now to a random secret: jwt-toolkit generate-secret",
+                rule="JWT410",
             )
         )
     minimum = _MIN_HMAC_SECRET_BYTES.get(alg)
@@ -743,10 +818,13 @@ def audit_hmac_secret(secret: bytes, alg: str, *, in_common_wordlist: bool) -> l
                 f"{minimum} bytes for {alg}",
                 f"Use a random secret of at least {minimum * 8} bits: "
                 f"jwt-toolkit generate-secret --bits {minimum * 8}",
+                rule="JWT411",
             )
         )
     if not findings:
-        findings.append(Finding(Severity.PASS, "secret", "HMAC secret length meets RFC 7518 3.2"))
+        findings.append(
+            Finding(Severity.PASS, "secret", "HMAC secret length meets RFC 7518 3.2", rule="JWT412")
+        )
     return findings
 
 
@@ -771,6 +849,7 @@ def audit_public_key(pem: bytes) -> list[Finding]:
                 "considered breakable (NIST SP 800-131A)",
                 f"Issue a new RSA key of at least {_MIN_RSA_KEY_BITS} bits, or move to ES256 "
                 "or Ed25519.",
+                rule="JWT420",
             )
         ]
-    return [Finding(Severity.PASS, "key", f"RSA key is {key.key_size} bits")]
+    return [Finding(Severity.PASS, "key", f"RSA key is {key.key_size} bits", rule="JWT421")]

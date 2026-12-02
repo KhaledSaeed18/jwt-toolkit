@@ -67,6 +67,7 @@ jwt-toolkit/
 │   │   ├── decode.py
 │   │   ├── diff.py
 │   │   ├── download_wordlists.py
+│   │   ├── explain.py
 │   │   ├── forge.py
 │   │   ├── generate_secret.py
 │   │   ├── sign.py
@@ -85,10 +86,13 @@ jwt-toolkit/
 │       ├── jwks.py           # JWKS fetching and key selection
 │       ├── keys.py           # HmacKey, PublicKey, PrivateKey: the key decides the algorithm family
 │       ├── lifetime.py       # --expires-in parsing
+│       ├── rules.py          # The audit rule catalogue: stable IDs, severities, evidence, references
 │       ├── timestamps.py     # Human-readable time claims
 │       ├── verifier.py       # The one signature and claims pipeline for verify and audit
 │       └── wordlist.py       # Streaming wordlist reader and candidate expansion
-├── scripts/                  # Package smoke test and cliprobe runner (dev only, not shipped in the wheel)
+├── docs/
+│   └── rules.md              # Audit rule reference, generated from core/rules.py (make rules-doc)
+├── scripts/                  # Package smoke test, cliprobe runner, rules.md generator (dev only, not in the wheel)
 ├── tests/                    # Pytest suite mirroring the source layout
 │   ├── conftest.py           # Shared fixtures (keys, tokens, tmp wordlists)
 │   ├── helpers.py            # Test helpers
@@ -221,8 +225,8 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/). The form
 
 `<scope>` is a short identifier for the area of the codebase. Use a command name, a `core/` module name, or a high-level area:
 
-- Command scopes: `audit`, `crack`, `decode`, `diff`, `verify`, `sign`, `forge`, `generate-secret`, `download-wordlists`
-- Core scopes: `core`, `algorithms`, `auditor`, `claims`, `cracker`, `crypto`, `decoder`, `encoding`, `forge`, `jwks`, `keys`, `verifier`, `wordlist`
+- Command scopes: `audit`, `crack`, `decode`, `diff`, `explain`, `verify`, `sign`, `forge`, `generate-secret`, `download-wordlists`
+- Core scopes: `core`, `algorithms`, `auditor`, `claims`, `cracker`, `crypto`, `decoder`, `encoding`, `forge`, `jwks`, `keys`, `rules`, `verifier`, `wordlist`
 - Other scopes: `cli`, `readme`, `ci`, `deps`, `release`
 
 The `commit-msg` hook installed by `make install` checks these rules, and CI checks the PR title, because the squash commit on `main` uses it as the message and release-please reads it to decide the next version.
@@ -274,7 +278,7 @@ Dependabot opens grouped pull requests on Mondays: runtime and dev dependencies 
 - Tests live in `tests/`. CLI-level tests use Click's `CliRunner` and assert on stdout, exit codes, and JSON shapes. Core tests exercise pure functions.
 - Mirror the source layout: `core/auditor.py` is tested by `tests/test_auditor.py`, `commands/audit.py` by `tests/test_cmd_audit.py`, and so on.
 - Use the fixtures in `tests/conftest.py` for keys, tokens, and temporary wordlists. Do not check in real secrets or production tokens.
-- New audit rules require both a positive case (the rule triggers) and a negative case (the rule does not trigger).
+- New audit rules require both a positive case (the rule triggers) and a negative case (the rule does not trigger). Each distinct outcome gets its own entry in `core/rules.py` with the next free ID in its group (1xx header, 2xx time claims, 3xx other claims, 4xx signature and keys), a trigger in `tests/test_rules.py`, and a regenerated `docs/rules.md` (`make rules-doc`). Rule IDs are forever: never renumber, rename or reuse one.
 - New verification or signing behavior must cover error paths: invalid signature, missing claim, malformed key.
 - Signing and verification are checked against the RFC 7515, RFC 8037 and RFC 7520 examples and against PyJWT in both directions (`tests/test_interop.py`). PyJWT is a development dependency only; the package never imports it.
 - Code that parses tokens, JSON or JWKs gets property tests in `tests/test_properties.py` (Hypothesis). They assert that hostile input ends in a result or a typed error, never a crash. Keep examples bounded so the suite stays fast.

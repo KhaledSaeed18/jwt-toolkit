@@ -1,7 +1,7 @@
 # jwt-toolkit dev commands. Run `make` or `make help` for the list.
 
 .DEFAULT_GOAL := help
-.PHONY: help install fmt lint typecheck test test-fast cov security audit actions smoke cliprobe check pre-commit clean
+.PHONY: help install fmt lint typecheck test test-fast cov security audit actions smoke cliprobe check rules-doc pre-commit clean
 
 UV ?= uv
 
@@ -50,6 +50,9 @@ cliprobe:  ## Run cliprobe (needs Node 22+) against the installed wheel.
 	$(UV) run python scripts/run_cliprobe.py --strict $(CLIPROBE_ENV)
 
 check: lint typecheck test security audit actions smoke  ## Full local CI gate.
+
+rules-doc:  ## Regenerate docs/rules.md from the audit rule catalogue.
+	$(UV) run python scripts/generate_rules_doc.py
 
 pre-commit:  ## Run all pre-commit hooks on every file.
 	$(UV) run pre-commit run --all-files

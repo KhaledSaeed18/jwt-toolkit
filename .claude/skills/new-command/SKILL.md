@@ -24,7 +24,7 @@ If any answer is "I'm not sure", stop and ask. Scaffolding is cheap to redo but 
 ## Step 1 — Validate the name
 
 - Must match `^[a-z][a-z0-9-]*$` (kebab) or `^[a-z][a-z0-9_]*$` (snake). Reject anything else with a one-line error.
-- **Must not collide with an existing command.** Before proposing the name, read the `COMMANDS` tuple in `jwt_toolkit/cli/banner.py` (or run `uv run jwt-toolkit --help`) to list current verbs. As of 1.4.0 those are: `decode`, `sign`, `audit`, `verify`, `diff`, `forge`, `crack`, `generate-secret`, `download-wordlists`. If the requested name matches or near-matches one of these, stop and ask the user to pick another or to edit the existing command directly.
+- **Must not collide with an existing command.** Before proposing the name, read the `COMMANDS` tuple in `jwt_toolkit/cli/banner.py` (or run `uv run jwt-toolkit --help`) to list current verbs. As of 1.5.0 those are: `decode`, `sign`, `audit`, `explain`, `verify`, `diff`, `forge`, `crack`, `generate-secret`, `download-wordlists`. If the requested name matches or near-matches one of these, stop and ask the user to pick another or to edit the existing command directly.
 
 ## Step 2 — Write `jwt_toolkit/commands/<snake_name>.py`
 
